@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>RAHASIA 🎉</title>
+
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.js"></script>
+
+    <style>
+      /* ==================================== */
+      /* 1. STYLING DASAR & NON-RESPONSIVE */
+      /* ==================================== */
+      body {
+        font-family: "Poppins", sans-serif;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 100vh;
+        margin: 0;
+        background: linear-gradient(
+          135deg,
+          #ff9a9e 0%,
+          #fad0c4 99%,
+          #fad0c4 100%
+        );
+        text-align: center;
+        padding: 20px;
+      }
+
+      .container {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        width: 100%;
+        max-width: 1400px;
+        gap: 30px;
+      }
+
+      /* 💡 KOLOM FOTO: Diperbesar dan awalnya tersembunyi */
+      .photo-column {
+        display: flex;
+        flex-direction: column;
+        gap: 25px;
+        min-width: 250px;
+
+        opacity: 0;
+        transform: scale(0.8);
+        pointer-events: none;
+        transition: opacity 1s ease-out, transform 1s ease-out;
+      }
+
+      /* 💡 Kartu Foto: Ukuran Diperbesar menjadi 250px */
+      .photo-card {
+        width: 250px;
+        height: 250px;
+        border-radius: 15px;
+        overflow: hidden;
+        box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        background-color: #fff;
+      }
+      .photo-card img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+
+      /* KARTU UTAMA WRAPPER: Menentukan bentuk dan shadow */
+      .card-wrapper {
+        border-radius: 25px;
+        box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+        width: 450px;
+        max-width: 100%;
+        border: 5px solid #ffde00;
+        position: relative;
+        z-index: 10;
+        background-color: #ffffff;
+      }
+
+      /* 💡 KONTEN KARTU UTAMA: Bagian yang akan diburamkan */
+      .card-content {
+        padding: 50px 40px;
+
+        filter: blur(8px) brightness(0.5);
+        transition: filter 1s ease-in-out;
+
+        opacity: 1;
+      }
+
+      /* Kelas REVEALED (Menghilangkan buram) */
+      .card-wrapper.revealed .card-content {
+        filter: blur(0) brightness(1);
+      }
+
+      /* Tombol tetap jelas */
+      .button-area {
+        position: relative;
+        z-index: 20;
+        padding-bottom: 30px;
+      }
+
+      /* Styling Konten (h1, h2, hidden-message) */
+      h1 {
+        background-image: linear-gradient(45deg, #e91e63, #ff9800, #ffde00);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        font-size: 3.5em;
+        margin-bottom: 10px;
+        text-shadow: 2px 2px #fff;
+      }
+      h2 {
+        color: #3f51b5;
+        font-size: 1.8em;
+        margin-top: 5px;
+        margin-bottom: 30px;
+      }
+      .message {
+        color: #555;
+        font-size: 1.2em;
+        line-height: 1.8;
+        margin-bottom: 40px;
+      }
+      .button {
+        background-color: #ff5722;
+        color: white;
+        border: none;
+        padding: 15px 35px;
+        font-size: 18px;
+        font-weight: bold;
+        cursor: pointer;
+        border-radius: 50px;
+        box-shadow: 0 4px #c62828;
+        transition: background-color 0.3s, box-shadow 0.3s;
+      }
+      .button:hover {
+        background-color: #c62828;
+        box-shadow: 0 2px #9a0007;
+        transform: translateY(2px);
+      }
+      .hidden-message {
+        color: #4caf50;
+        font-size: 1.5em;
+        margin-top: 30px;
+        display: none;
+        font-weight: 800;
+        padding: 10px;
+        border: 2px dashed #4caf50;
+      }
+
+      /* ==================================== */
+      /* 2. MEDIA QUERIES (Responsif HP/Tablet) */
+      /* ==================================== */
+      @media (max-width: 768px) {
+        .container {
+          flex-direction: column;
+          align-items: center;
+          gap: 10px;
+        }
+
+        .photo-column {
+          flex-direction: row;
+          overflow-x: auto;
+          padding: 10px 0;
+          width: 100%;
+          min-width: 0;
+          justify-content: flex-start;
+        }
+
+        .card-wrapper {
+          order: 1;
+          margin-bottom: 20px;
+        }
+        .photo-column:first-child {
+          order: 2;
+        }
+        .photo-column:last-child {
+          order: 3;
+        }
+
+        .photo-card {
+          width: 120px;
+          height: 120px;
+        }
+      }
+    </style>
+  </head>
+  <body onload="setRecipientName()">
+    <div class="container">
+      <div class="photo-column" id="leftPhotos">
+        <div class="photo-card">
+          <img
+            src="WhatsApp Image 2025-12-04 at 20.27.07_b26d8b01 sendiri 2.jpg"
+            alt="Foto Kenangan 1"
+          />
+        </div>
+        <div class="photo-card">
+          <img
+            src="WhatsApp Image 2025-12-04 at 20.23.41_ab151c46 bareng 2.jpg"
+            alt="Foto Kenangan 2"
+          />
+        </div>
+        <div class="photo-card">
+          <img
+            src="https://drive.google.com/uc?id=1gB15FXLE2bqUjv2JXVGaBygz5Ca-xOl4&export=download"
+            alt="Foto Kenangan 3"
+          />
+        </div>
+      </div>
+
+      <div class="card-wrapper" id="birthdayCardWrapper">
+        <div class="card-content">
+          <h1>🎉 SELAMAT ULANG TAHUN! 🎂</h1>
+          <h2 id="recipientName">Kepada Bintang Hari Ini</h2>
+          <p class="message">
+            Semoga yang disemogakan tersemogakann,sehat selaluu,dan cita citamu
+            terwujudd,sorry webnya sederhana bgt,ditunggu kabar mendaki
+            selanjutnya wkwk
+          </p>
+          <p class="hidden-message" id="secretMessage">
+            SELAMAT KEPALA DUA SEMANGATTT 🤣🤣
+          </p>
+        </div>
+
+        <div class="button-area">
+          <button class="button" onclick="revealContent()">
+            KLIK UNTUK RAYAKAN!
+          </button>
+        </div>
+      </div>
+
+      <div class="photo-column" id="rightPhotos">
+        <div class="photo-card">
+          <img
+            src="WhatsApp Image 2025-12-04 at 20.27.51_e3506f18 sendiri1.jpg"
+            alt="Foto Kenangan 4"
+          />
+        </div>
+        <div class="photo-card">
+          <img
+            src="WhatsApp Image 2025-12-04 at 20.22.42_475bc934 bareng1.jpg"
+            alt="Foto Kenangan 5"
+          />
+        </div>
+        <div class="photo-card">
+          <img
+            src="WhatsApp Image 2025-12-04 at 20.58.52_fa83cae5 sendiri3.jpg"
+          />
+        </div>
+      </div>
+    </div>
+
+    <script>
+      let hasBeenRevealed = false;
+
+      function launchConfetti(options) {
+        confetti(options);
+      }
+
+      function launchConfettiBurst() {
+        launchConfetti({
+          particleCount: 200,
+          spread: 180,
+          ticks: 300,
+          origin: { x: 0.5, y: 0.5 },
+          gravity: 0.5,
+          scalar: 1.5,
+          disableForReducedMotion: true,
+        });
+      }
+
+      // FUNGSI INTI: Mengungkap semua konten
+      function revealContent() {
+        const cardWrapper = document.getElementById("birthdayCardWrapper");
+        const leftPhotos = document.getElementById("leftPhotos");
+        const rightPhotos = document.getElementById("rightPhotos");
+        const buttonElement = document.querySelector(".button");
+
+        // Logika Reveal Penuh (Hanya dijalankan pada klik pertama)
+        if (!hasBeenRevealed) {
+          // 1. Reveal Kartu Utama (Menghilangkan buram)
+          cardWrapper.classList.add("revealed");
+
+          // 2. Reveal Kolom Foto Kiri & Kanan
+          leftPhotos.style.opacity = 1;
+          leftPhotos.style.transform = "scale(1)";
+          leftPhotos.style.pointerEvents = "auto";
+
+          rightPhotos.style.opacity = 1;
+          rightPhotos.style.transform = "scale(1)";
+          rightPhotos.style.pointerEvents = "auto";
+
+          // 3. Tampilkan pesan rahasia dan ubah teks tombol
+          document.getElementById("secretMessage").style.display = "block";
+          buttonElement.textContent = "Terima Kasih!";
+          hasBeenRevealed = true;
+        }
+
+        // 4. Efek kejutan Confetti (Dijalankan di setiap klik)
+        launchConfettiBurst();
+      }
+
+      // Mengatur Nama Penerima
+      function setRecipientName() {
+        const name = prompt("masukan nama lengkapmu devii");
+        if (name) {
+          document.getElementById(
+            "recipientName"
+          ).textContent = `Kepada ${name}!`;
+        } else {
+          document.getElementById("recipientName").textContent =
+            "Kepada Seseorang Istimewa!";
+        }
+      }
+    </script>
+  </body>
+</html>
